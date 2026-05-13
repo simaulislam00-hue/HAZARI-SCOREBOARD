@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0e17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>হাজারী স্কোরবোর্ড</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap');
+
+:root {
+  --bg:#0f0e17; --sf:#1a1930; --sf2:#22213a;
+  --gold:#f5a623; --gd2:#c8780f;
+  --grn:#2ecc71; --txt:#fffffe; --t2:#a7a9be;
+  --bdr:#2e2d4a; --red:#ff2d55; --blu:#1a7fff;
+  --ylw:#f5c518; --ylw2:#ffd980;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;
+  background-image:radial-gradient(ellipse at 15% 10%,rgba(245,166,35,.07) 0%,transparent 45%),
+  radial-gradient(ellipse at 85% 85%,rgba(26,127,255,.07) 0%,transparent 45%)}
+
+/* ══ SETUP ══ */
+#setup{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px}
+.slogo{font-family:'Tiro Bangla',serif;font-size:46px;
+  background:linear-gradient(135deg,var(--gold),#fff 55%,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:4px}
+.ssub{color:var(--t2);font-size:14px;text-align:center;margin-bottom:28px}
+.scard{background:var(--sf);border-radius:20px;padding:22px 18px;width:100%;max-width:400px;
+  border:1px solid var(--bdr);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.scard h3{font-size:14px;color:var(--gold);margin-bottom:16px;text-align:center;font-weight:700}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.snum{width:28px;height:28px;border-radius:50%;background:var(--sf2);border:1.5px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--t2);flex-shrink:0}
+.sinp{flex:1;background:var(--sf2);border:1.5px solid var(--bdr);color:var(--txt);font-size:16px;
+  font-family:'Hind Siliguri',sans-serif;font-weight:600;padding:11px 14px;border-radius:10px;outline:none;transition:border-color .2s}
+.sinp:focus{border-color:var(--gold)}
+.sinp::placeholder{color:var(--t2);font-weight:400;font-size:14px}
+.btn-go{margin-top:18px;width:100%;padding:16px;border:none;
+  background:linear-gradient(135deg,var(--gd2),var(--gold));color:#000;font-size:18px;font-weight:700;
+  font-family:'Hind Siliguri',sans-serif;border-radius:12px;cursor:pointer;transition:transform .1s}
+.btn-go:active{transform:scale(.97)}
+
+/* ══ APP ══ */
+#app{display:none}
+.hdr{background:linear-gradient(135deg,#1a1930,#16152b);padding:12px 16px 8px;text-align:center;
+  border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.hdr h1{font-family:'Tiro Bangla',serif;font-size:22px;
+  background:linear-gradient(135deg,var(--gold),#fff 55%,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rbadge{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gd2));
+  color:#000;font-weight:700;font-size:12px;padding:3px 12px;border-radius:20px;margin-top:5px}
+
+/* TABS */
+.tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--bdr);position:sticky;top:72px;z-index:99}
+.tab{flex:1;padding:10px 6px;text-align:center;font-size:12px;font-weight:600;color:var(--t2);
+  cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(245,166,35,.05)}
+
+/* ══ SCORE TABLE ══ */
+.score-table-wrap{padding:10px 8px 4px;overflow-x:auto}
+.score-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;font-size:14px}
+
+/* NAME HEADER */
+.score-table thead tr{background:var(--sf)}
+.score-table thead th{padding:0;border-bottom:2px solid var(--bdr)}
+.th-inner{display:flex;flex-direction:column;align-items:center;padding:8px 4px 7px;gap:3px;
+  cursor:pointer;transition:background .2s;position:relative}
+.th-inner:active{background:rgba(255,255,255,.04)}
+.th-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;background:var(--sf2);color:var(--t2);border:2px solid var(--bdr);transition:all .25s}
+.th-name{font-size:11px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:68px;text-align:center}
+.th-need{font-size:10px;color:var(--t2);text-align:center;white-space:nowrap}
+.th-total{font-size:19px;font-weight:800;color:var(--txt);line-height:1}
+.th-prog{width:100%;height:4px;background:var(--sf2);border-radius:2px;overflow:hidden;margin-top:1px}
+.th-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gd2),var(--gold));transition:width .5s ease}
+
+/* ── rank-1 = RED ── */
+.score-table thead th.rank-1 .th-inner{background:rgba(255,45,85,.09)}
+.score-table thead th.rank-1 .th-avatar{background:rgba(255,45,85,.22);color:var(--red);border-color:var(--red)}
+.score-table thead th.rank-1 .th-total{color:var(--red)}
+.score-table thead th.rank-1 .th-prog-fill{background:linear-gradient(90deg,#a0001c,var(--red))}
+/* ── rank-2 = BLUE ── */
+.score-table thead th.rank-2 .th-inner{background:rgba(26,127,255,.09)}
+.score-table thead th.rank-2 .th-avatar{background:rgba(26,127,255,.22);color:var(--blu);border-color:var(--blu)}
+.score-table thead th.rank-2 .th-total{color:var(--blu)}
+.score-table thead th.rank-2 .th-prog-fill{background:linear-gradient(90deg,#0040bb,var(--blu))}
+/* ── rank-3 = YELLOW ── */
+.score-table thead th.rank-3 .th-inner{background:rgba(245,197,24,.12)}
+.score-table thead th.rank-3 .th-avatar{background:rgba(245,197,24,.22);color:var(--ylw);border-color:var(--ylw)}
+.score-table thead th.rank-3 .th-total{color:var(--ylw)}
+.score-table thead th.rank-3 .th-prog-fill{background:linear-gradient(90deg,#b8900a,var(--ylw))}
+/* ── rank-4 = LIGHT YELLOW ── */
+.score-table thead th.rank-4 .th-inner{background:rgba(255,217,128,.07)}
+.score-table thead th.rank-4 .th-avatar{background:rgba(255,217,128,.15);color:var(--ylw2);border-color:var(--ylw2)}
+.score-table thead th.rank-4 .th-total{color:var(--ylw2)}
+.score-table thead th.rank-4 .th-prog-fill{background:linear-gradient(90deg,#c8a030,var(--ylw2))}
+
+.rnk-lbl{position:absolute;top:5px;left:3px;font-size:9px;font-weight:800;padding:1px 4px;
+  border-radius:7px;background:var(--bdr);color:var(--t2)}
+.rank-1 .rnk-lbl{background:var(--red);color:#fff}
+.rank-2 .rnk-lbl{background:var(--blu);color:#fff}
+.rank-3 .rnk-lbl{background:var(--ylw);color:#000}
+.rank-4 .rnk-lbl{background:var(--ylw2);color:#000}
+
+/* ROUND ROWS */
+.score-table tbody tr:nth-child(odd){background:rgba(26,25,48,.5)}
+.score-table tbody tr:nth-child(even){background:rgba(34,33,58,.5)}
+.score-table tbody tr:last-child td{border-bottom:none}
+.score-table tbody td{padding:8px 5px;text-align:center;font-size:14px;font-weight:600;
+  color:var(--txt);border-bottom:1px solid rgba(46,45,74,.35)}
+.score-table tbody td.rnd-label{font-size:10px;font-weight:700;color:var(--t2);
+  text-align:left;padding-left:7px;white-space:nowrap}
+/* edit button inside round row */
+.score-table tbody tr:hover td.rnd-label .edit-rnd{display:inline}
+.edit-rnd{display:none;margin-left:4px;font-size:10px;color:var(--gold);cursor:pointer;text-decoration:underline}
+
+/* TOTAL ROW */
+.score-table tfoot td{padding:9px 5px;text-align:center;font-size:17px;font-weight:800;
+  background:rgba(245,166,35,.08);border-top:2px solid var(--gold);color:var(--gold)}
+.score-table tfoot td.rnd-label{font-size:11px;font-weight:700;color:var(--gold);text-align:left;padding-left:7px}
+
+/* TIE NOTICE */
+.tie-notice{margin:0 8px 7px;background:rgba(255,200,0,.1);border:1.5px solid rgba(255,200,0,.35);
+  border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600;color:#ffd60a;text-align:center}
+
+/* ══ INPUT SECTION ══ */
+.inp-sec{margin:4px 8px 10px;background:var(--sf);border-radius:14px;border:1px solid var(--bdr);padding:11px 11px 13px}
+.inp-title{font-size:13px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:11px}
+.rir{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rir-name{font-size:13px;font-weight:600;color:var(--txt);width:80px;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rir-input{flex:1;background:var(--sf2);border:1.5px solid var(--bdr);color:var(--txt);
+  font-size:20px;font-weight:800;font-family:'Hind Siliguri',sans-serif;text-align:center;
+  padding:9px 4px;border-radius:10px;outline:none;transition:border-color .2s;
+  -moz-appearance:textfield}
+.rir-input::-webkit-inner-spin-button,.rir-input::-webkit-outer-spin-button{-webkit-appearance:none}
+.rir-input:focus{border-color:var(--gold)}
+.rir-input.err{border-color:var(--red);background:rgba(255,45,85,.07)}
+
+/* SUM BAR */
+.sumbar{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;
+  border-radius:10px;background:var(--sf2);margin:9px 0 11px;font-size:14px;font-weight:600;
+  transition:background .3s}
+.sumbar.over{background:rgba(255,45,85,.15);border:1.5px solid rgba(255,45,85,.4)}
+.sumbar.ok-sum{background:rgba(46,204,113,.12);border:1.5px solid rgba(46,204,113,.3)}
+.sok{color:var(--grn)} .sbad{color:#ff4d4d} .sover{color:var(--red)}
+.snum{font-size:20px;font-weight:800}
+.sig-red{font-size:18px;animation:blink .5s step-end infinite alternate}
+@keyframes blink{from{opacity:1}to{opacity:0.2}}
+
+.btn-sub{width:100%;padding:14px;border:none;border-radius:12px;font-size:17px;font-weight:700;
+  font-family:'Hind Siliguri',sans-serif;cursor:pointer;
+  background:linear-gradient(135deg,var(--gd2),var(--gold));color:#000;transition:all .2s}
+.btn-sub:disabled{background:var(--sf2);color:var(--t2);cursor:not-allowed}
+.actrow{display:flex;gap:8px;padding:0 8px 8px}
+.btn-undo{flex:1;padding:10px;border:1.5px solid var(--bdr);background:var(--sf);color:var(--t2);
+  font-size:13px;font-weight:600;font-family:'Hind Siliguri',sans-serif;border-radius:10px;cursor:pointer}
+.btn-ng{flex:1;padding:10px;background:rgba(46,204,113,.1);border:1.5px solid rgba(46,204,113,.3);
+  color:var(--grn);font-size:13px;font-weight:600;font-family:'Hind Siliguri',sans-serif;border-radius:10px;cursor:pointer}
+
+/* ══ HISTORY ══ */
+.hist-hdr{padding:13px 13px 7px}
+.hist-hdr h3{font-size:15px;color:var(--gold);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 11px 9px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  background:var(--sf2);color:var(--t2);cursor:pointer;border:1.5px solid var(--bdr)}
+.chip.active{background:rgba(245,166,35,.14);color:var(--gold);border-color:var(--gold)}
+.hwrap{overflow-x:auto;padding:0 8px 20px}
+.htbl{width:100%;min-width:280px;border-collapse:separate;border-spacing:0 2px;font-size:13px}
+.htbl thead th{background:var(--sf2);padding:9px 7px;text-align:center;font-size:11px;font-weight:700;color:var(--t2)}
+.htbl thead th:first-child{text-align:left;border-radius:8px 0 0 8px;padding-left:11px}
+.htbl thead th:last-child{border-radius:0 8px 8px 0}
+.htbl tbody td{padding:8px 7px;text-align:center;border-bottom:1px solid rgba(46,45,74,.4);font-weight:500}
+.htbl tbody td:first-child{text-align:left;color:var(--t2);font-size:11px;padding-left:11px}
+.htbl .trow td{font-weight:800;background:rgba(245,166,35,.07);color:var(--gold);font-size:14px;border-top:2px solid var(--gold)}
+.nodata{text-align:center;padding:40px 20px;color:var(--t2);font-size:14px}
+
+/* ══ GAMES ══ */
+.glist{padding:8px}
+.gcard{background:var(--sf);border-radius:14px;padding:13px;margin-bottom:9px;border:1px solid var(--bdr)}
+.gchdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.gchdr h4{font-size:14px;color:var(--gold)}
+.gchdr span{font-size:11px;color:var(--t2)}
+.gwtag{background:rgba(46,204,113,.1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--grn);margin-bottom:9px}
+.gsc{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.gsr{background:var(--sf2);border-radius:8px;padding:6px 9px;display:flex;justify-content:space-between;font-size:12px}
+.gsr span:first-child{color:var(--t2)}
+.gsr span:last-child{font-weight:700}
+
+/* ══ MODALS ══ */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:flex;align-items:flex-end;
+  justify-content:center;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+.mover.show{opacity:1;pointer-events:all}
+.modal{background:var(--sf);border-radius:22px 22px 0 0;padding:22px 18px 28px;width:100%;max-width:440px;
+  transform:translateY(100%);transition:transform .3s ease;border-top:1px solid var(--bdr)}
+.mover.show .modal{transform:translateY(0)}
+.mtitle{font-size:18px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:16px}
+.minp{width:100%;background:var(--sf2);border:1.5px solid var(--bdr);color:var(--txt);font-size:18px;
+  font-family:'Hind Siliguri',sans-serif;font-weight:600;text-align:center;padding:13px;
+  border-radius:12px;outline:none;margin-bottom:13px}
+.minp:focus{border-color:var(--gold)}
+.mbtns{display:flex;gap:10px}
+.bcnl{flex:1;padding:13px;border:1.5px solid var(--bdr);background:transparent;color:var(--t2);
+  font-size:15px;font-weight:600;font-family:'Hind Siliguri',sans-serif;border-radius:12px;cursor:pointer}
+.bok{flex:2;padding:13px;border:none;background:linear-gradient(135deg,var(--gd2),var(--gold));
+  color:#000;font-size:15px;font-weight:700;font-family:'Hind Siliguri',sans-serif;border-radius:12px;cursor:pointer}
+
+/* WINNER MODAL */
+.wbody{text-align:center}
+.trophy{font-size:60px;animation:bnc .6s ease infinite alternate;display:block;margin-bottom:8px}
+@keyframes bnc{from{transform:translateY(0) scale(1)}to{transform:translateY(-12px) scale(1.06)}}
+.wbody h2{font-size:26px;font-weight:800;color:var(--gold)}
+.wname{font-size:24px;font-weight:800;color:var(--grn);margin:10px 0 4px}
+.wpts{font-size:48px;font-weight:800;color:var(--gold);line-height:1}
+.wlbl{font-size:13px;color:var(--t2);margin-bottom:4px}
+.wmeta{font-size:13px;color:var(--t2);margin-bottom:16px}
+.winner-actions{display:flex;gap:10px;margin-top:4px}
+.btn-continue{flex:1;padding:13px;border:1.5px solid var(--bdr);background:var(--sf2);color:var(--t2);
+  font-size:14px;font-weight:700;font-family:'Hind Siliguri',sans-serif;border-radius:12px;cursor:pointer}
+.btn-sn{flex:2;padding:13px;border:none;background:linear-gradient(135deg,#00a854,var(--grn));
+  color:#000;font-size:15px;font-weight:800;font-family:'Hind Siliguri',sans-serif;border-radius:12px;cursor:pointer}
+
+/* EDIT ROUND MODAL */
+.edit-round-grid{display:grid;gap:9px;margin-bottom:12px}
+.edit-round-row{display:flex;align-items:center;gap:10px}
+.edit-round-row label{font-size:13px;font-weight:600;width:80px;flex-shrink:0;color:var(--txt)}
+.edit-round-inp{flex:1;background:var(--sf2);border:1.5px solid var(--bdr);color:var(--txt);
+  font-size:20px;font-weight:800;font-family:'Hind Siliguri',sans-serif;text-align:center;
+  padding:9px 4px;border-radius:10px;outline:none;-moz-appearance:textfield}
+.edit-round-inp::-webkit-inner-spin-button,.edit-round-inp::-webkit-outer-spin-button{-webkit-appearance:none}
+.edit-round-inp:focus{border-color:var(--gold)}
+.edit-round-inp.err{border-color:var(--red)}
+.edit-sum{text-align:center;font-size:13px;font-weight:600;padding:8px;background:var(--sf2);
+  border-radius:9px;margin-bottom:12px}
+
+/* TIE MODAL */
+.tie-modal-body{text-align:center}
+.tie-icon{font-size:48px;margin-bottom:10px}
+.tie-modal-body h2{font-size:20px;font-weight:800;color:#ffd60a;margin-bottom:8px}
+.tie-modal-body p{font-size:13px;color:var(--t2);margin-bottom:14px}
+.tie-players{display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.tie-player-badge{background:rgba(255,214,10,.12);border:1.5px solid rgba(255,214,10,.35);
+  border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700;color:#ffd60a}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#2a2940;border:1px solid var(--bdr);color:var(--txt);padding:11px 22px;
+  border-radius:30px;font-size:13px;font-weight:600;z-index:500;transition:transform .3s;
+  white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.cf{position:fixed;border-radius:2px;animation:cfall 2.8s ease-in forwards;z-index:600;pointer-events:none}
+@keyframes cfall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(800deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="slogo">🎴 হাজারী</div>
+  <div class="ssub">খেলা শুরু করতে চারজনের নাম দিন</div>
+  <div class="scard">
+    <h3>খেলোয়াড়দের নাম লিখুন</h3>
+    <div class="srow"><div class="snum">১</div><input class="sinp" id="sn0" placeholder="খেলোয়াড় ১ এর নাম" maxlength="12"></div>
+    <div class="srow"><div class="snum">২</div><input class="sinp" id="sn1" placeholder="খেলোয়াড় ২ এর নাম" maxlength="12"></div>
+    <div class="srow"><div class="snum">৩</div><input class="sinp" id="sn2" placeholder="খেলোয়াড় ৩ এর নাম" maxlength="12"></div>
+    <div class="srow"><div class="snum">৪</div><input class="sinp" id="sn3" placeholder="খেলোয়াড় ৪ এর নাম" maxlength="12"></div>
+    <button class="btn-go" onclick="startGame()">🎮 খেলা শুরু করুন</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="hdr">
+    <h1>🎴 হাজারী স্কোরবোর্ড</h1>
+    <div class="rbadge" id="rbadge">রাউন্ড ১</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tb-score" onclick="switchTab('score')">🎯 স্কোর</div>
+    <div class="tab" id="tb-history" onclick="switchTab('history')">📋 রাউন্ড</div>
+    <div class="tab" id="tb-games" onclick="switchTab('games')">🏆 গেম</div>
+  </div>
+
+  <div id="t-score">
+    <div class="tie-notice" id="tie-notice" style="display:none"></div>
+
+    <!-- SCOREBOARD TABLE -->
+    <div class="score-table-wrap">
+      <table class="score-table" id="score-table">
+        <thead><tr id="name-hrow"></tr></thead>
+        <tbody id="round-body"></tbody>
+        <tfoot id="total-foot"></tfoot>
+      </table>
+    </div>
+
+    <div class="actrow">
+      <button class="btn-undo" id="undo-btn" onclick="undoLast()" style="opacity:0.4">↩ আন্ডু</button>
+      <button class="btn-undo" id="redo-btn" onclick="redoLast()" style="color:var(--gold);border-color:rgba(245,166,35,.35);opacity:0.4">↪ রিডু</button>
+      <button class="btn-ng" onclick="openM('mc')">➕ নতুন গেম</button>
+    </div>
+
+    <div class="inp-sec">
+      <div class="inp-title">✏️ রাউন্ড <span id="iround">১</span> এর পয়েন্ট দিন</div>
+      <div id="rinputs"></div>
+      <div class="sumbar" id="sumbar">
+        মোট: <span class="snum sbad" id="sumnum">০</span> / ৩৬০
+        <span id="sig-over" class="sig-red" style="display:none">🔴</span>
+      </div>
+      <button class="btn-sub" id="bsub" onclick="submitRound()" disabled>পরবর্তী রাউন্ড →</button>
+    </div>
+  </div>
+
+  <div id="t-history" style="display:none">
+    <div class="hist-hdr"><h3>রাউন্ড ইতিহাস</h3></div>
+    <div class="chips" id="hchips"></div>
+    <div class="hwrap" id="hwrap"></div>
+  </div>
+
+  <div id="t-games" style="display:none">
+    <div class="hist-hdr"><h3>সকল গেম</h3></div>
+    <div class="glist" id="glist"></div>
+  </div>
+</div>
+
+<!-- NAME MODAL -->
+<div class="mover" id="mn">
+  <div class="modal">
+    <div class="mtitle">✏️ নাম পরিবর্তন করুন</div>
+    <input class="minp" id="ninp" placeholder="নতুন নাম লিখুন" maxlength="12">
+    <div class="mbtns">
+      <button class="bcnl" onclick="closeM('mn')">বাতিল</button>
+      <button class="bok" onclick="saveName()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM NEW GAME -->
+<div class="mover" id="mc">
+  <div class="modal">
+    <div class="mtitle">নতুন গেম শুরু করবেন?</div>
+    <p style="text-align:center;color:var(--t2);margin-bottom:18px;font-size:14px">বর্তমান গেমের স্কোর ইতিহাসে সংরক্ষিত হবে।</p>
+    <div class="mbtns">
+      <button class="bcnl" onclick="closeM('mc')">না</button>
+      <button class="bok" onclick="doNew()">হ্যাঁ, শুরু করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER MODAL -->
+<div class="mover" id="mw">
+  <div class="modal">
+    <div class="wbody">
+      <span class="trophy">🏆</span>
+      <h2>বিজয়ী!</h2>
+      <div class="wname" id="wn"></div>
+      <div class="wpts" id="wp"></div>
+      <div class="wlbl">পয়েন্ট</div>
+      <div class="wmeta" id="wm"></div>
+      <div class="winner-actions">
+        <button class="btn-continue" onclick="closeM('mw')">✏️ সংশোধন করুন</button>
+        <button class="btn-sn" onclick="confirmNew()">🎮 নতুন গেম</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIE MODAL -->
+<div class="mover" id="mtie">
+  <div class="modal">
+    <div class="tie-modal-body">
+      <div class="tie-icon">⚔️</div>
+      <h2>টাই! পুনরায় খেলা হবে!</h2>
+      <p>নিচের খেলোয়াড়দের স্কোর সমান — পরের রাউন্ডে যার বেশি সে বিজয়ী।</p>
+      <div class="tie-players" id="tie-players-list"></div>
+      <button class="bok" style="width:100%;padding:14px;font-size:15px" onclick="closeM('mtie')">পরের রাউন্ড খেলুন →</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ROUND MODAL -->
+<div class="mover" id="medit">
+  <div class="modal">
+    <div class="mtitle" id="edit-title">রাউন্ড সম্পাদনা</div>
+    <div class="edit-round-grid" id="edit-grid"></div>
+    <div class="edit-sum" id="edit-sum-bar">মোট: <b id="edit-sumnum">০</b> / ৩৬০</div>
+    <div class="mbtns">
+      <button class="bcnl" onclick="closeM('medit')">বাতিল</button>
+      <button class="bok" id="edit-save-btn" onclick="saveEditRound()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ VALID SCORES ══
+const VS = new Set([0]);
+for (let v = 60; v <= 360; v += 5) VS.add(v);
+function isValid(v) { return VS.has(v); }
+
+// ══ STATE ══
+let S = load();
+let eidx = -1, hg = 'current', editingRound = -1;
+
+function dflt() {
+  return { phase:'setup', players:['','','',''], scores:[0,0,0,0],
+    rounds:[], gameNum:1, allGames:[], tieBreak:null, redoStack:[] };
+}
+function load() {
+  try { const d = localStorage.getItem('hzr6'); if(d) return JSON.parse(d); } catch(e) {}
+  return dflt();
+}
+function save() { localStorage.setItem('hzr6', JSON.stringify(S)); }
+
+// ══ BOOT ══
+(function boot() {
+  if (S.phase === 'play') { showApp(); }
+  else {
+    document.getElementById('setup').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    S.players.forEach((n,i) => { if(n) document.getElementById('sn'+i).value = n; });
+  }
+  [0,1,2,3].forEach(i => {
+    document.getElementById('sn'+i).addEventListener('keydown', e => {
+      if (e.key === 'Enter') { i < 3 ? document.getElementById('sn'+(i+1)).focus() : startGame(); }
+    });
+  });
+})();
+
+function startGame() {
+  S.players = [0,1,2,3].map(i => {
+    const v = document.getElementById('sn'+i).value.trim();
+    return v || `খেলোয়াড় ${bn(i+1)}`;
+  });
+  S.scores=[0,0,0,0]; S.rounds=[]; S.tieBreak=null; S.phase='play';
+  save(); showApp();
+}
+function showApp() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  render();
+}
+
+// ══ RANKS (1–4, distinct, sorted by score desc) ══
+function getRanks() {
+  // returns array of rank per player index (1=highest, 4=lowest)
+  // Equal scores get same rank; next rank skips
+  const order = S.scores.map((v,i) => ({v,i})).sort((a,b) => b.v - a.v);
+  const ranks = new Array(4).fill(0);
+  let curRank = 1;
+  for (let j = 0; j < 4; j++) {
+    if (j > 0 && order[j].v < order[j-1].v) curRank = j + 1;
+    ranks[order[j].i] = curRank;
+  }
+  return ranks;
+}
+
+// ══ NEED TO WIN: how many points needed to reach 1000 ══
+function needToWin(score) {
+  const need = 1000 - score;
+  return need > 0 ? need : 0;
+}
+
+// ══ RENDER ══
+function render() {
+  renderScoreTable();
+  renderInputs();
+  updateSum();
+  renderTieNotice();
+  const rn = S.rounds.length + 1;
+  document.getElementById('rbadge').textContent = 'রাউন্ড ' + bn(rn);
+  document.getElementById('iround').textContent = bn(rn);
+  updateUndoRedoBtns();
+}
+
+function renderScoreTable() {
+  const rk = getRanks();
+
+  // ── HEADER ROW: player names ──
+  const hrow = document.getElementById('name-hrow');
+  hrow.innerHTML = `<th style="width:28px;min-width:28px"></th>` +
+    S.players.map((name, i) => {
+      const pct = Math.min(100, Math.round(S.scores[i] / 1000 * 100));
+      const rc = `rank-${rk[i]}`;
+      const rlMap = {1:'১ম',2:'২য়',3:'৩য়',4:'৪র্থ'};
+      const rl = rlMap[rk[i]] || '';
+      const need = needToWin(S.scores[i]);
+      const needStr = need > 0 ? `(-${bn(need)})` : '✓';
+      const needColor = need > 0 ? '' : 'color:var(--grn)';
+      return `<th class="${rc}" onclick="editName(${i})">
+        <div class="th-inner">
+          <div class="rnk-lbl">${rl}</div>
+          <div class="th-avatar">${name.charAt(0)||'?'}</div>
+          <div class="th-name">${name}</div>
+          <div class="th-need" style="${needColor}">${needStr}</div>
+          <div class="th-total">${bn(S.scores[i])}</div>
+          <div class="th-prog"><div class="th-prog-fill" style="width:${pct}%"></div></div>
+        </div>
+      </th>`;
+    }).join('');
+
+  // ── BODY: round rows ──
+  const tbody = document.getElementById('round-body');
+  tbody.innerHTML = S.rounds.map((r, ri) =>
+    `<tr>
+      <td class="rnd-label">${bn(ri+1)}<span class="edit-rnd" onclick="openEditRound(${ri})">✎</span></td>
+      ${r.scores.map(s => `<td>${bn(s)}</td>`).join('')}
+    </tr>`
+  ).join('');
+
+  // ── FOOTER: totals ──
+  const tfoot = document.getElementById('total-foot');
+  if (S.rounds.length > 0) {
+    tfoot.innerHTML = `<tr>
+      <td class="rnd-label">মোট</td>
+      ${S.scores.map(t => `<td>${bn(t)}</td>`).join('')}
+    </tr>`;
+  } else { tfoot.innerHTML = ''; }
+}
+
+function renderTieNotice() {
+  const el = document.getElementById('tie-notice');
+  if (S.tieBreak) {
+    const names = S.tieBreak.playerIdxs.map(i => S.players[i]).join(' ও ');
+    el.textContent = `⚔️ টাই-ব্রেক: ${names} — পরের রাউন্ডে যার বেশি সে বিজয়ী`;
+    el.style.display = 'block';
+  } else { el.style.display = 'none'; }
+}
+
+function renderInputs() {
+  document.getElementById('rinputs').innerHTML = S.players.map((name, i) =>
+    `<div class="rir">
+      <div class="rir-name">${name}</div>
+      <input class="rir-input" id="ri${i}" type="number" inputmode="numeric"
+        placeholder="০" min="0" max="360"
+        oninput="onRirInput(${i})"
+        onkeydown="if(event.key==='Enter') document.getElementById('ri${(i+1)%4}').focus()">
+    </div>`
+  ).join('');
+}
+
+function onRirInput(idx) {
+  const el = document.getElementById('ri'+idx);
+  const raw = parseInt(el.value) || 0;
+  el.classList.toggle('err', el.value !== '' && !isValid(raw));
+  updateSum();
+}
+
+function getInputVals() {
+  return [0,1,2,3].map(i => parseInt(document.getElementById('ri'+i)?.value||'0')||0);
+}
+
+function updateSum() {
+  const vals = getInputVals();
+  const sum = vals.reduce((a,b) => a+b, 0);
+  const allOk = vals.every(v => isValid(v));
+  const ok = sum === 360 && allOk;
+  const over = sum > 360;
+
+  const el = document.getElementById('sumnum');
+  el.textContent = bn(sum);
+
+  const bar = document.getElementById('sumbar');
+  const sig = document.getElementById('sig-over');
+
+  if (over) {
+    el.className = 'snum sover';
+    bar.className = 'sumbar over';
+    sig.style.display = 'inline';
+  } else if (ok) {
+    el.className = 'snum sok';
+    bar.className = 'sumbar ok-sum';
+    sig.style.display = 'none';
+  } else {
+    el.className = 'snum sbad';
+    bar.className = 'sumbar';
+    sig.style.display = 'none';
+  }
+  document.getElementById('bsub').disabled = !ok;
+}
+
+// ══ SUBMIT ROUND ══
+function submitRound() {
+  const vals = getInputVals();
+  const sum = vals.reduce((a,b) => a+b, 0);
+  if (sum !== 360) { toast('মোট ৩৬০ হতে হবে!'); return; }
+  if (!vals.every(v => isValid(v))) { toast('শুধু ০ বা ৬০–৩৬০ (৫ এর গুণিতক)!'); return; }
+
+  S.scores = S.scores.map((s,i) => s + vals[i]);
+  S.rounds.push({ scores: vals, totals: [...S.scores] });
+  S.redoStack = []; // clear redo on new round
+  updateUndoRedoBtns();
+
+  [0,1,2,3].forEach(i => {
+    const el = document.getElementById('ri'+i);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+
+  checkWinOrTie();
+  toast('রাউন্ড ' + bn(S.rounds.length) + ' যোগ হয়েছে!');
+}
+
+function checkWinOrTie() {
+  const maxS = Math.max(...S.scores);
+
+  if (maxS >= 1000) {
+    const contenders = S.scores.map((s,i) => ({s,i})).filter(x => x.s >= 1000);
+    const maxAmong = Math.max(...contenders.map(x => x.s));
+    const winners = contenders.filter(x => x.s === maxAmong);
+
+    if (winners.length === 1) {
+      S.tieBreak = null;
+      save(); render();
+      setTimeout(() => showWinner(winners[0].i, winners[0].s), 450);
+    } else {
+      S.tieBreak = { playerIdxs: winners.map(x => x.i) };
+      save(); render();
+      const names = winners.map(x => S.players[x.i]);
+      document.getElementById('tie-players-list').innerHTML =
+        names.map(n => `<div class="tie-player-badge">${n}</div>`).join('');
+      openM('mtie');
+    }
+  } else if (S.tieBreak) {
+    const tbIdxs = S.tieBreak.playerIdxs;
+    const maxTB = Math.max(...tbIdxs.map(i => S.scores[i]));
+    const tbWinners = tbIdxs.filter(i => S.scores[i] === maxTB);
+    if (tbWinners.length === 1) {
+      S.tieBreak = null;
+      save(); render();
+    } else {
+      save(); render();
+      const names = tbWinners.map(i => S.players[i]);
+      document.getElementById('tie-players-list').innerHTML =
+        names.map(n => `<div class="tie-player-badge">${n}</div>`).join('');
+      openM('mtie');
+    }
+  } else {
+    save(); render();
+  }
+}
+
+// ══ WINNER ══
+function showWinner(idx, score) {
+  document.getElementById('wn').textContent = S.players[idx];
+  document.getElementById('wp').textContent = bn(score);
+  document.getElementById('wm').textContent = 'মোট ' + bn(S.rounds.length) + ' রাউন্ড খেলা হয়েছে';
+  openM('mw');
+  confetti();
+}
+
+// ══ EDIT ROUND ══
+function openEditRound(ri) {
+  editingRound = ri;
+  const r = S.rounds[ri];
+  document.getElementById('edit-title').textContent = `রাউন্ড ${bn(ri+1)} সম্পাদনা`;
+  document.getElementById('edit-grid').innerHTML = S.players.map((name, i) =>
+    `<div class="edit-round-row">
+      <label>${name}</label>
+      <input class="edit-round-inp" id="eri${i}" type="number" inputmode="numeric"
+        value="${r.scores[i]}" min="0" max="360" oninput="updateEditSum()">
+    </div>`
+  ).join('');
+  updateEditSum();
+  openM('medit');
+  setTimeout(() => document.getElementById('eri0').focus(), 280);
+}
+
+function updateEditSum() {
+  const vals = [0,1,2,3].map(i => parseInt(document.getElementById('eri'+i)?.value||'0')||0);
+  const sum = vals.reduce((a,b) => a+b, 0);
+  const allOk = vals.every(v => isValid(v));
+  const ok = sum === 360 && allOk;
+  const el = document.getElementById('edit-sumnum');
+  el.textContent = bn(sum);
+  el.style.color = sum > 360 ? 'var(--red)' : ok ? 'var(--grn)' : 'var(--gold)';
+  document.getElementById('edit-save-btn').disabled = !ok;
+  [0,1,2,3].forEach(i => {
+    const inp = document.getElementById('eri'+i);
+    const v = parseInt(inp?.value||'0')||0;
+    if (inp) inp.classList.toggle('err', inp.value !== '' && !isValid(v));
+  });
+}
+
+function saveEditRound() {
+  const vals = [0,1,2,3].map(i => parseInt(document.getElementById('eri'+i)?.value||'0')||0);
+  const sum = vals.reduce((a,b) => a+b, 0);
+  if (sum !== 360 || !vals.every(v => isValid(v))) { toast('মোট ৩৬০ হতে হবে এবং সব মান বৈধ হতে হবে!'); return; }
+
+  // Update this round and recalculate all totals from scratch
+  S.rounds[editingRound].scores = vals;
+  S.scores = [0,0,0,0];
+  S.rounds.forEach((r, ri) => {
+    r.totals = S.scores = S.scores.map((s,i) => s + r.scores[i]);
+  });
+
+  // Reset tie-break state after edit
+  const maxS = Math.max(...S.scores);
+  if (maxS < 1000) S.tieBreak = null;
+
+  S.redoStack = [];
+  save();
+  closeM('medit');
+  render();
+  toast('রাউন্ড ' + bn(editingRound+1) + ' সংশোধন হয়েছে!');
+
+  // Re-check win/tie after edit
+  if (maxS >= 1000) setTimeout(() => checkWinOrTie(), 300);
+}
+
+// ══ UNDO / REDO ══
+function ensureRedoStack() { if (!Array.isArray(S.redoStack)) S.redoStack = []; }
+
+function undoLast() {
+  if (!S.rounds.length) { toast('কোনো রাউন্ড নেই!'); return; }
+  ensureRedoStack();
+  const last = S.rounds.pop();
+  // Save a full snapshot for redo
+  S.redoStack.push({
+    scores: last.scores.slice(),
+    prevScores: S.scores.slice()  // scores AFTER this round was applied
+  });
+  S.scores = S.scores.map((s,i) => s - last.scores[i]);
+  if (S.tieBreak && Math.max(...S.scores) < 1000) S.tieBreak = null;
+  save(); render();
+  updateUndoRedoBtns();
+  toast('শেষ রাউন্ড বাতিল হয়েছে ↩');
+}
+
+function redoLast() {
+  ensureRedoStack();
+  if (!S.redoStack.length) { toast('রিডু করার কিছু নেই!'); return; }
+  const r = S.redoStack.pop();
+  // r.scores = the round scores; r.prevScores = totals after applying
+  const newScores = r.prevScores ? r.prevScores.slice() : S.scores.map((s,i) => s + r.scores[i]);
+  S.rounds.push({ scores: r.scores.slice(), totals: newScores.slice() });
+  S.scores = newScores;
+  save(); render();
+  updateUndoRedoBtns();
+  toast('রাউন্ড ' + bn(S.rounds.length) + ' পুনরায় যোগ হয়েছে ↪');
+}
+
+function updateUndoRedoBtns() {
+  ensureRedoStack();
+  const redoBtn = document.getElementById('redo-btn');
+  const undoBtn = document.getElementById('undo-btn');
+  if (redoBtn) redoBtn.style.opacity = S.redoStack.length ? '1' : '0.4';
+  if (undoBtn) undoBtn.style.opacity = S.rounds.length ? '1' : '0.4';
+}
+
+// ══ NEW GAME ══
+function confirmNew() { closeM('mw'); openM('mc'); }
+
+function doNew() {
+  if (S.rounds.length > 0) {
+    const maxS = Math.max(...S.scores);
+    S.allGames.push({
+      gameNum:S.gameNum, players:[...S.players], finalScores:[...S.scores],
+      rounds:S.rounds.map(r=>({...r})), roundCount:S.rounds.length,
+      winner:S.scores.indexOf(maxS), winnerScore:maxS,
+      date:new Date().toLocaleDateString('bn-BD')
+    });
+  }
+  S.gameNum++; S.scores=[0,0,0,0]; S.rounds=[]; S.tieBreak=null; S.redoStack=[];
+  save(); closeM('mw'); closeM('mc');
+  hg='current'; render(); renderHist(); renderGames();
+  toast('নতুন গেম শুরু হয়েছে!');
+}
+
+// ══ NAME ══
+function editName(i) {
+  eidx = i;
+  document.getElementById('ninp').value = S.players[i];
+  openM('mn');
+  setTimeout(() => document.getElementById('ninp').focus(), 280);
+}
+function saveName() {
+  const v = document.getElementById('ninp').value.trim();
+  if (!v) return;
+  S.players[eidx] = v;
+  save(); closeM('mn'); render(); renderHist();
+}
+document.getElementById('ninp').addEventListener('keydown', e => { if(e.key==='Enter') saveName(); });
+
+// ══ HISTORY ══
+function renderHist() {
+  const items = [{ l:'বর্তমান গেম', k:'current' }];
+  S.allGames.forEach((g,i) => items.push({ l:`গেম ${bn(g.gameNum)}`, k:String(i) }));
+  document.getElementById('hchips').innerHTML = items.map(c =>
+    `<div class="chip ${hg===c.k?'active':''}" onclick="pickHG('${c.k}')">${c.l}</div>`
+  ).join('');
+  let rounds, players, totals;
+  if (hg === 'current') { rounds=S.rounds; players=S.players; totals=S.scores; }
+  else { const g=S.allGames[parseInt(hg)]; rounds=g.rounds; players=g.players; totals=g.finalScores; }
+  if (!rounds||!rounds.length) {
+    document.getElementById('hwrap').innerHTML='<div class="nodata">এখনো কোনো রাউন্ড নেই</div>';
+    return;
+  }
+  document.getElementById('hwrap').innerHTML=`<table class="htbl">
+    <thead><tr><th>রাউন্ড</th>${players.map(p=>`<th>${p}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${rounds.map((r,ri)=>`<tr><td>${bn(ri+1)}</td>${r.scores.map(s=>`<td>${bn(s)}</td>`).join('')}</tr>`).join('')}
+      <tr class="trow"><td>মোট</td>${totals.map(t=>`<td>${bn(t)}</td>`).join('')}</tr>
+    </tbody></table>`;
+}
+function pickHG(k) { hg=k; renderHist(); }
+
+// ══ GAMES ══
+function renderGames() {
+  const el = document.getElementById('glist');
+  if (!S.allGames.length) { el.innerHTML='<div class="nodata" style="padding:40px 20px">এখনো কোনো গেম সম্পন্ন হয়নি</div>'; return; }
+  el.innerHTML=[...S.allGames].reverse().map(g=>`
+    <div class="gcard">
+      <div class="gchdr"><h4>গেম ${bn(g.gameNum)}</h4><span>${g.date} • ${bn(g.roundCount)} রাউন্ড</span></div>
+      <div class="gwtag">🏆 বিজয়ী: ${g.players[g.winner]} — ${bn(g.winnerScore)} পয়েন্ট</div>
+      <div class="gsc">${g.players.map((p,i)=>`<div class="gsr"><span>${p}</span><span>${bn(g.finalScores[i])}</span></div>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ══ TABS ══
+function switchTab(t) {
+  ['score','history','games'].forEach(id => {
+    document.getElementById('t-'+id).style.display = id===t?'block':'none';
+    document.getElementById('tb-'+id).classList.toggle('active', id===t);
+  });
+  if (t==='history') renderHist();
+  if (t==='games') renderGames();
+}
+
+// ══ MODALS ══
+function openM(id) { document.getElementById(id).classList.add('show'); }
+function closeM(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.mover').forEach(el => {
+  el.addEventListener('click', function(e) { if(e.target===this) closeM(this.id); });
+});
+
+// ══ TOAST ══
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══ CONFETTI ══
+function confetti() {
+  const c=['#f5a623','#ff2d55','#1a7fff','#2ecc71','#ff9f0a','#fff','#a855f7'];
+  for(let i=0;i<70;i++) setTimeout(()=>{
+    const el=document.createElement('div'); el.className='cf';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-12px;width:${7+Math.random()*9}px;height:${7+Math.random()*9}px;background:${c[0|Math.random()*c.length]};animation-duration:${1.8+Math.random()*1.6}s`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),3200);
+  },i*35);
+}
+
+// ══ BANGLA ══
+function bn(n) { return String(n).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]); }
+</script>
+</body>
+</html>
