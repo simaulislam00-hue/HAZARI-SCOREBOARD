@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>হাজারী স্কোরবোর্ড</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1930;
+    --surface2: #22213a;
+    --gold: #f5a623;
+    --gold2: #e8891a;
+    --red: #e84393;
+    --blue: #4a9eff;
+    --green: #2ecc71;
+    --text: #fffffe;
+    --text2: #a7a9be;
+    --border: #2e2d4a;
+    --winner-red: #ff2d55;
+    --winner-blue: #007aff;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(245,166,35,0.06) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, rgba(74,158,255,0.06) 0%, transparent 50%);
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #1a1930 0%, #16152b 100%);
+    padding: 16px 16px 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .header h1 {
+    font-family: 'Tiro Bangla', serif;
+    font-size: 26px;
+    background: linear-gradient(135deg, var(--gold), #fff 60%, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .round-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #000;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  /* ===== TAB BAR ===== */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 85px;
+    z-index: 99;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: rgba(245,166,35,0.06);
+  }
+
+  /* ===== SCOREBOARD ===== */
+  #tab-score { display: block; }
+  #tab-history { display: none; }
+  #tab-games { display: none; }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 10px;
+  }
+
+  .player-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    border: 2px solid var(--border);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .player-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+
+  .player-card.rank-1 {
+    border-color: var(--winner-red);
+    background: linear-gradient(135deg, rgba(255,45,85,0.12), var(--surface));
+    box-shadow: 0 0 20px rgba(255,45,85,0.2);
+  }
+  .player-card.rank-1::before { background: var(--winner-red); }
+
+  .player-card.rank-2 {
+    border-color: var(--winner-blue);
+    background: linear-gradient(135deg, rgba(0,122,255,0.12), var(--surface));
+    box-shadow: 0 0 20px rgba(0,122,255,0.2);
+  }
+  .player-card.rank-2::before { background: var(--winner-blue); }
+
+  .player-rank {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--border);
+    color: var(--text2);
+  }
+  .rank-1 .player-rank { background: var(--winner-red); color: #fff; }
+  .rank-2 .player-rank { background: var(--winner-blue); color: #fff; }
+
+  .player-name-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-right: 36px;
+  }
+
+  .player-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    border: 2px solid var(--border);
+  }
+  .rank-1 .player-avatar { background: rgba(255,45,85,0.2); color: var(--winner-red); border-color: var(--winner-red); }
+  .rank-2 .player-avatar { background: rgba(0,122,255,0.2); color: var(--winner-blue); border-color: var(--winner-blue); }
+
+  .player-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .total-score {
+    font-size: 36px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1;
+    margin: 6px 0;
+    color: var(--text);
+  }
+  .rank-1 .total-score { color: var(--winner-red); }
+  .rank-2 .total-score { color: var(--winner-blue); }
+
+  .score-label {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold2), var(--gold));
+    transition: width 0.5s ease;
+  }
+  .rank-1 .progress-fill { background: linear-gradient(90deg, #c0001a, var(--winner-red)); }
+  .rank-2 .progress-fill { background: linear-gradient(90deg, #0050cc, var(--winner-blue)); }
+
+  .last-round {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .last-round span { color: var(--gold); font-weight: 600; }
+
+  /* ===== ADD SCORE SECTION ===== */
+  .add-score-section {
+    padding: 10px;
+    margin: 0 10px 10px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .add-score-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .score-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .score-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .score-input-group label {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .score-input-group input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Hind Siliguri', sans-serif;
+    text-align: center;
+    padding: 10px 6px;
+    border-radius: 10px;
+    outline: none;
+    -moz-appearance: textfield;
+    transition: border-color 0.2s;
+  }
+  .score-input-group input::-webkit-inner-spin-button,
+  .score-input-group input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .score-input-group input:focus { border-color: var(--gold); }
+  .score-input-group input.invalid { border-color: #ff4444; }
+
+  .sum-display {
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+    padding: 8px;
+    background: var(--surface2);
+    border-radius: 10px;
+  }
+  .sum-display .sum-val { font-weight: 700; font-size: 18px; }
+  .sum-ok { color: var(--green); }
+  .sum-bad { color: #ff4444; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Hind Siliguri', sans-serif;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    color: #000;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-submit:active { transform: scale(0.97); opacity: 0.9; }
+  .btn-submit:disabled { background: var(--surface2); color: var(--text2); cursor: not-allowed; }
+
+  /* ===== HISTORY TAB ===== */
+  .history-header {
+    padding: 14px 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .history-header h3 { font-size: 16px; color: var(--gold); }
+
+  .game-selector {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 14px 10px;
+    scrollbar-width: none;
+  }
+  .game-selector::-webkit-scrollbar { display: none; }
+
+  .game-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    transition: all 0.2s;
+  }
+  .game-chip.active {
+    background: rgba(245,166,35,0.15);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .history-table-wrap {
+    overflow-x: auto;
+    padding: 0 10px 20px;
+  }
+
+  .history-table {
+    width: 100%;
+    min-width: 340px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .history-table th {
+    background: var(--surface2);
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    position: sticky;
+    top: 0;
+  }
+  .history-table th:first-child { text-align: left; border-radius: 8px 0 0 8px; }
+  .history-table th:last-child { border-radius: 0 8px 8px 0; }
+
+  .history-table td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(46,45,74,0.5);
+  }
+  .history-table td:first-child { text-align: left; color: var(--text2); font-size: 11px; }
+
+  .history-table tr.total-row td {
+    font-weight: 700;
+    background: rgba(245,166,35,0.08);
+    color: var(--gold);
+    border-top: 2px solid var(--gold);
+  }
+
+  .history-table tr.winner-row td { background: rgba(46,213,115,0.08); }
+
+  .no-history {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+    font-size: 14px;
+  }
+
+  /* ===== GAMES HISTORY TAB ===== */
+  .games-list { padding: 10px; }
+
+  .game-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .game-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .game-card-header h4 { font-size: 14px; color: var(--gold); }
+  .game-card-header span { font-size: 11px; color: var(--text2); }
+
+  .game-card-winner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(46,213,115,0.1);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  .game-card-scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .gcs-item {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .gcs-item span:first-child { color: var(--text2); }
+  .gcs-item span:last-child { font-weight: 700; color: var(--text); }
+
+  /* ===== MODALS ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    border-top: 1px solid var(--border);
+  }
+  .modal-overlay.show .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .modal input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 18px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 600;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .modal input:focus { border-color: var(--gold); }
+
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Hind Siliguri', sans-serif;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-save {
+    flex: 2;
+    padding: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    color: #000;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Hind Siliguri', sans-serif;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* ===== WINNER MODAL ===== */
+  .winner-modal-content { text-align: center; }
+  .winner-trophy { font-size: 64px; margin-bottom: 10px; animation: bounce 0.5s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  .winner-modal-content h2 { font-size: 28px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+  .winner-modal-content p { color: var(--text2); margin-bottom: 4px; font-size: 14px; }
+  .winner-name { font-size: 22px; font-weight: 700; color: var(--green); margin: 10px 0; }
+  .winner-score { font-size: 40px; font-weight: 700; color: var(--gold); }
+  .winner-score-label { font-size: 14px; color: var(--text2); }
+  .btn-new-game {
+    margin-top: 20px;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    background: linear-gradient(135deg, #00c875, #2ecc71);
+    color: #000;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Hind Siliguri', sans-serif;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 300;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== UNDO BTN ===== */
+  .action-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 10px 10px;
+  }
+  .btn-undo {
+    flex: 1;
+    padding: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Hind Siliguri', sans-serif;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-new-game-small {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: linear-gradient(135deg, rgba(46,204,113,0.2), rgba(46,204,113,0.1));
+    color: var(--green);
+    border: 1.5px solid rgba(46,204,113,0.3);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Hind Siliguri', sans-serif;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall 2.5s ease-in forwards;
+    z-index: 400;
+    pointer-events: none;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🎴 হাজারী</h1>
+  <div class="header-sub">স্কোরবোর্ড</div>
+  <div class="round-badge" id="round-badge">রাউন্ড ১</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('score')">🎯 স্কোর</div>
+  <div class="tab" onclick="switchTab('history')">📋 রাউন্ড ইতিহাস</div>
+  <div class="tab" onclick="switchTab('games')">🏆 গেম ইতিহাস</div>
+</div>
+
+<!-- SCORE TAB -->
+<div id="tab-score">
+  <div class="score-grid" id="score-grid"></div>
+
+  <div class="action-row">
+    <button class="btn-undo" onclick="undoLastRound()">↩ আন্ডু</button>
+    <button class="btn-new-game-small" onclick="confirmNewGame()">➕ নতুন গেম</button>
+  </div>
+
+  <div class="add-score-section">
+    <div class="add-score-title">✏️ রাউন্ড <span id="input-round-num">১</span> এর পয়েন্ট দিন</div>
+    <div class="score-inputs" id="score-inputs"></div>
+    <div class="sum-display" id="sum-display">মোট: <span class="sum-val sum-bad">০</span> / ৩৬০</div>
+    <button class="btn-submit" id="btn-submit" onclick="submitRound()" disabled>পরবর্তী রাউন্ড →</button>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" style="display:none">
+  <div class="history-header">
+    <h3>রাউন্ড ইতিহাস</h3>
+  </div>
+  <div class="game-selector" id="game-selector-history"></div>
+  <div class="history-table-wrap" id="history-table-wrap"></div>
+</div>
+
+<!-- GAMES TAB -->
+<div id="tab-games" style="display:none">
+  <div class="history-header">
+    <h3>সকল গেম</h3>
+  </div>
+  <div class="games-list" id="games-list"></div>
+</div>
+
+<!-- NAME EDIT MODAL -->
+<div class="modal-overlay" id="name-modal">
+  <div class="modal">
+    <div class="modal-title">✏️ নাম পরিবর্তন করুন</div>
+    <input type="text" id="name-input" placeholder="খেলোয়াড়ের নাম" maxlength="16">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('name-modal')">বাতিল</button>
+      <button class="btn-save" onclick="saveName()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER MODAL -->
+<div class="modal-overlay" id="winner-modal">
+  <div class="modal">
+    <div class="winner-modal-content">
+      <div class="winner-trophy">🏆</div>
+      <h2>বিজয়ী!</h2>
+      <p>অভিনন্দন!</p>
+      <div class="winner-name" id="winner-name-display"></div>
+      <div class="winner-score" id="winner-score-display"></div>
+      <div class="winner-score-label">পয়েন্ট</div>
+      <p style="margin-top:10px; font-size:13px; color:var(--text2)">মোট <span id="winner-rounds"></span> রাউন্ড খেলা হয়েছে</p>
+      <button class="btn-new-game" onclick="startNewGame()">🎮 নতুন গেম শুরু করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM NEW GAME MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title">নতুন গেম শুরু করবেন?</div>
+    <p style="text-align:center; color:var(--text2); margin-bottom:20px; font-size:14px">বর্তমান গেমের সকল স্কোর রিসেট হয়ে যাবে।</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('confirm-modal')">না</button>
+      <button class="btn-save" onclick="startNewGame(); closeModal('confirm-modal')">হ্যাঁ, নতুন গেম</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let state = loadState();
+
+function defaultState() {
+  return {
+    players: ['খেলোয়াড় ১', 'খেলোয়াড় ২', 'খেলোয়াড় ৩', 'খেলোয়াড় ৪'],
+    scores: [0, 0, 0, 0],
+    rounds: [], // [{scores:[],totals:[]}]
+    gameNum: 1,
+    allGames: [], // completed games
+    currentTab: 'score',
+    viewingGame: 0 // index in allGames for history view
+  };
+}
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('hazari_v2');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem('hazari_v2', JSON.stringify(state));
+}
+
+let editingPlayerIdx = -1;
+let selectedHistoryGame = 'current';
+
+// ===== INIT =====
+function init() {
+  renderScoreGrid();
+  renderInputs();
+  renderHistory();
+  renderGames();
+  updateSumDisplay();
+}
+
+// ===== SCORE GRID =====
+function getRanks() {
+  const scores = state.scores.map((s,i) => ({s, i}));
+  const sorted = [...scores].sort((a,b) => b.s - a.s);
+  const ranks = new Array(4).fill(0);
+  if (sorted[0].s > 0) ranks[sorted[0].i] = 1;
+  if (sorted[1].s > 0 && sorted[1].s !== sorted[0].s) ranks[sorted[1].i] = 2;
+  else if (sorted[1].s > 0 && sorted[1].s === sorted[0].s) ranks[sorted[1].i] = 1;
+  return ranks;
+}
+
+function renderScoreGrid() {
+  const grid = document.getElementById('score-grid');
+  const ranks = getRanks();
+  const roundNum = state.rounds.length + 1;
+  document.getElementById('round-badge').textContent = `রাউন্ড ${toBanglaNum(roundNum)}`;
+  document.getElementById('input-round-num').textContent = toBanglaNum(roundNum);
+
+  grid.innerHTML = state.players.map((name, i) => {
+    const total = state.scores[i];
+    const pct = Math.min(100, Math.round(total / 1000 * 100));
+    const lastRound = state.rounds.length > 0 ? state.rounds[state.rounds.length-1].scores[i] : null;
+    const rankClass = ranks[i] === 1 ? 'rank-1' : ranks[i] === 2 ? 'rank-2' : '';
+    const rankLabel = ranks[i] === 1 ? '১ম' : ranks[i] === 2 ? '২য়' : '';
+    const avatar = name.charAt(0);
+
+    return `<div class="player-card ${rankClass}" id="card-${i}">
+      ${rankLabel ? `<div class="player-rank">${rankLabel}</div>` : ''}
+      <div class="player-name-area">
+        <div class="player-avatar" onclick="editName(${i})">${avatar}</div>
+        <div class="player-name" onclick="editName(${i})">${name}</div>
+      </div>
+      <div class="total-score">${toBanglaNum(total)}</div>
+      <div class="score-label">মোট পয়েন্ট</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+      ${lastRound !== null ? `<div class="last-round">শেষ রাউন্ড: <span>+${toBanglaNum(lastRound)}</span></div>` : '<div class="last-round" style="color:transparent">—</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ===== INPUT GRID =====
+function renderInputs() {
+  const wrap = document.getElementById('score-inputs');
+  wrap.innerHTML = state.players.map((name, i) => `
+    <div class="score-input-group">
+      <label>${name}</label>
+      <input type="number" id="inp-${i}" min="0" max="360" value=""
+        placeholder="০"
+        oninput="onInputChange()"
+        onkeydown="if(event.key==='Enter') document.getElementById('inp-${(i+1)%4}').focus()">
+    </div>
+  `).join('');
+}
+
+function getInputValues() {
+  return [0,1,2,3].map(i => {
+    const v = parseInt(document.getElementById('inp-'+i)?.value || '0') || 0;
+    return v;
+  });
+}
+
+function onInputChange() {
+  const vals = getInputValues();
+  const sum = vals.reduce((a,b) => a+b, 0);
+  const valid = sum === 360 && vals.every(v => v === 0 || (v >= 0 && v <= 360));
+  const sumEl = document.getElementById('sum-display');
+  sumEl.innerHTML = `মোট: <span class="sum-val ${valid ? 'sum-ok' : 'sum-bad'}">${toBanglaNum(sum)}</span> / ৩৬০`;
+  document.getElementById('btn-submit').disabled = !valid;
+
+  // highlight invalid
+  [0,1,2,3].forEach(i => {
+    const el = document.getElementById('inp-'+i);
+    if (el) el.classList.toggle('invalid', vals[i] < 0 || vals[i] > 360);
+  });
+}
+
+function updateSumDisplay() { onInputChange(); }
+
+// ===== SUBMIT ROUND =====
+function submitRound() {
+  const vals = getInputValues();
+  const sum = vals.reduce((a,b) => a+b, 0);
+  if (sum !== 360) { showToast('মোট ৩৬০ হতে হবে!'); return; }
+
+  const prevTotals = [...state.scores];
+  const newTotals = state.scores.map((s, i) => s + vals[i]);
+  state.scores = newTotals;
+  state.rounds.push({ scores: vals, totals: [...newTotals] });
+  saveState();
+
+  // clear inputs
+  [0,1,2,3].forEach(i => { const el = document.getElementById('inp-'+i); if(el) el.value = ''; });
+  onInputChange();
+
+  renderScoreGrid();
+  renderHistory();
+
+  // check winner
+  const maxScore = Math.max(...newTotals);
+  if (maxScore >= 1000) {
+    const winners = newTotals.reduce((acc, s, i) => s === maxScore ? [...acc, i] : acc, []);
+    const winnerIdx = winners[0];
+    setTimeout(() => showWinner(winnerIdx, maxScore), 400);
+  }
+
+  showToast('রাউন্ড ' + toBanglaNum(state.rounds.length) + ' যোগ হয়েছে!');
+}
+
+// ===== WINNER =====
+function showWinner(idx, score) {
+  document.getElementById('winner-name-display').textContent = state.players[idx];
+  document.getElementById('winner-score-display').textContent = toBanglaNum(score);
+  document.getElementById('winner-rounds').textContent = toBanglaNum(state.rounds.length);
+  openModal('winner-modal');
+  launchConfetti();
+}
+
+function startNewGame() {
+  // save current game to history
+  if (state.rounds.length > 0) {
+    const maxScore = Math.max(...state.scores);
+    const winnerIdx = state.scores.indexOf(maxScore);
+    state.allGames.push({
+      gameNum: state.gameNum,
+      players: [...state.players],
+      finalScores: [...state.scores],
+      rounds: state.rounds.length,
+      winner: winnerIdx,
+      winnerScore: maxScore,
+      date: new Date().toLocaleDateString('bn-BD')
+    });
+  }
+
+  state.gameNum++;
+  state.scores = [0, 0, 0, 0];
+  state.rounds = [];
+  saveState();
+  closeModal('winner-modal');
+  closeModal('confirm-modal');
+  renderScoreGrid();
+  renderInputs();
+  renderHistory();
+  renderGames();
+  onInputChange();
+  showToast('নতুন গেম শুরু হয়েছে!');
+}
+
+function confirmNewGame() {
+  openModal('confirm-modal');
+}
+
+// ===== UNDO =====
+function undoLastRound() {
+  if (state.rounds.length === 0) { showToast('কোনো রাউন্ড নেই!'); return; }
+  const last = state.rounds.pop();
+  state.scores = state.scores.map((s, i) => s - last.scores[i]);
+  saveState();
+  renderScoreGrid();
+  renderHistory();
+  showToast('শেষ রাউন্ড বাতিল করা হয়েছে');
+}
+
+// ===== NAME EDIT =====
+function editName(idx) {
+  editingPlayerIdx = idx;
+  document.getElementById('name-input').value = state.players[idx];
+  openModal('name-modal');
+  setTimeout(() => document.getElementById('name-input').focus(), 300);
+}
+
+function saveName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (!val) return;
+  state.players[editingPlayerIdx] = val;
+  saveState();
+  closeModal('name-modal');
+  renderScoreGrid();
+  renderInputs();
+  renderHistory();
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  // game selector
+  const sel = document.getElementById('game-selector-history');
+  const items = [{ label: 'বর্তমান গেম', key: 'current' }];
+  state.allGames.forEach((g, i) => items.push({ label: `গেম ${toBanglaNum(g.gameNum)}`, key: i }));
+  sel.innerHTML = items.map(it => `
+    <div class="game-chip ${selectedHistoryGame === it.key ? 'active' : ''}" onclick="selectHistoryGame('${it.key}')">${it.label}</div>
+  `).join('');
+
+  // table
+  const wrap = document.getElementById('history-table-wrap');
+  let rounds, players, totals;
+
+  if (selectedHistoryGame === 'current') {
+    rounds = state.rounds;
+    players = state.players;
+    totals = state.scores;
+  } else {
+    const g = state.allGames[selectedHistoryGame];
+    rounds = g.rounds || [];
+    players = g.players;
+    totals = g.finalScores;
+  }
+
+  if (!rounds || rounds.length === 0) {
+    wrap.innerHTML = '<div class="no-history">এখনো কোনো রাউন্ড খেলা হয়নি</div>';
+    return;
+  }
+
+  const maxScore = Math.max(...totals);
+  const winnerIdx = totals.indexOf(maxScore);
+
+  wrap.innerHTML = `<table class="history-table">
+    <thead>
+      <tr>
+        <th>রাউন্ড</th>
+        ${players.map(p => `<th>${p}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${rounds.map((r, ri) => `
+        <tr>
+          <td>${toBanglaNum(ri+1)}</td>
+          ${r.scores.map(s => `<td>${toBanglaNum(s)}</td>`).join('')}
+        </tr>
+      `).join('')}
+      <tr class="total-row">
+        <td>মোট</td>
+        ${totals.map(t => `<td>${toBanglaNum(t)}</td>`).join('')}
+      </tr>
+    </tbody>
+  </table>`;
+}
+
+function selectHistoryGame(key) {
+  selectedHistoryGame = key === 'current' ? 'current' : parseInt(key);
+  renderHistory();
+}
+
+// ===== GAMES TAB =====
+function renderGames() {
+  const list = document.getElementById('games-list');
+  if (state.allGames.length === 0) {
+    list.innerHTML = '<div class="no-history" style="padding:40px 20px; text-align:center; color:var(--text2)">এখনো কোনো গেম সম্পন্ন হয়নি</div>';
+    return;
+  }
+  list.innerHTML = [...state.allGames].reverse().map(g => `
+    <div class="game-card">
+      <div class="game-card-header">
+        <h4>গেম ${toBanglaNum(g.gameNum)}</h4>
+        <span>${g.date} • ${toBanglaNum(g.rounds)} রাউন্ড</span>
+      </div>
+      <div class="game-card-winner">
+        🏆 বিজয়ী: ${g.players[g.winner]} (${toBanglaNum(g.winnerScore)} পয়েন্ট)
+      </div>
+      <div class="game-card-scores">
+        ${g.players.map((p, i) => `
+          <div class="gcs-item">
+            <span>${p}</span>
+            <span>${toBanglaNum(g.finalScores[i])}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['score','history','games'][i] === tab);
+  });
+  document.getElementById('tab-score').style.display = tab === 'score' ? 'block' : 'none';
+  document.getElementById('tab-history').style.display = tab === 'history' ? 'block' : 'none';
+  document.getElementById('tab-games').style.display = tab === 'games' ? 'block' : 'none';
+  if (tab === 'history') renderHistory();
+  if (tab === 'games') renderGames();
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(this.id);
+  });
+});
+
+document.getElementById('name-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') saveName();
+});
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#f5a623','#ff2d55','#007aff','#2ecc71','#ff9f0a','#fff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-20px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (8 + Math.random() * 8) + 'px';
+      el.style.height = (8 + Math.random() * 8) + 'px';
+      el.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 40);
+  }
+}
+
+// ===== UTILS =====
+function toBanglaNum(n) {
+  const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  return String(n).replace(/[0-9]/g, d => map[d]);
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
